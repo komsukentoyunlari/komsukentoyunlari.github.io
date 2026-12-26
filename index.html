@@ -186,7 +186,7 @@ const COUNTRIES = {
 let FULL1 = true; try { FULL1 = localStorage.getItem('kk_full1') !== '0'; } catch (e) { }   // Komşukent dolu mu: yönetici panelden açar/kapatır (pub/full1)
 const C = (() => { let c = 0; try { const u = +new URLSearchParams(location.search).get('c'), st = +localStorage.getItem('kk_c'), known = !!(localStorage.getItem('kk_me') || localStorage.getItem('kk_id')); c = u || (known ? st : 0) || (FULL1 ? 2 + Math.floor(Math.random() * 2) : 1); } catch (e) { c = 1; } try { const u2 = +new URLSearchParams(location.search).get('c'), tr = JSON.parse(localStorage.getItem('kk_trip') || 'null'); if (tr && location.hash !== '#yonetim') { if (tr.st === 'out' && Date.now() > tr.until) { tr.st = 'back'; localStorage.setItem('kk_trip', JSON.stringify(tr)); c = tr.home; } else if (tr.st === 'out' && !u2) c = tr.to; else if (tr.st === 'back' && !u2) c = tr.home; } } catch (e) { } if (!COUNTRIES[c] || !COUNTRIES[c].cfg) c = 1; try { localStorage.setItem('kk_c', String(c)); } catch (e) { } return c; })();
 const FB = {};
-const APP_V = '2026122602';
+const APP_V = '2026122701';
 let CAP = 0;   // bump on every upload (yyyymmddNN)
 const ADMIN = location.hash === '#yonetim';
 let TRIP = (() => { try { return JSON.parse(localStorage.getItem('kk_trip') || 'null'); } catch (e) { return null; } })();
@@ -3085,6 +3085,7 @@ function adminCountryHTML() {
   <button id="aVid" style="background:#d35400;margin:4px 0">🎬 Video için isim listesi</button>
   <button id="aGReq" style="background:#2874a6;margin:4px 0">🧳 Göç paketi talepleri</button>
   <button id="aGTz" style="background:#b9770e;margin:4px 0">🎁 Göç tazminatı dağıt</button>
+  <button id="aAktif" style="background:#d68910;margin:4px 0">🏆 En çok oynayanlar (3 ülke)</button>
   <button id="aBadN" style="background:#c0392b;margin:4px 0">🧹 Uygunsuz isimler (3 ülke)</button>
   <button id="aOrph" style="background:#6e2c00;margin:4px 0">🏚 Sahipsiz mülkler (silinen / göç eden hesaplar)</button>
   <button id="aFix" style="background:#1e8449;margin:4px 0">🛠 Göç tamiri (geride kalanları yeni ülkesine gönder)</button>
@@ -3101,6 +3102,7 @@ function adminCountryWire(el) {
   const bk = el.querySelector('#aBack'); if (bk) bk.onclick = backMenu;
   const ls = el.querySelector('#aLost'); if (ls) ls.onclick = lostPkgMenu;
   const lh = el.querySelector('#aHere'); if (lh) lh.onclick = herePkgMenu;
+  const ak = el.querySelector('#aAktif'); if (ak) ak.onclick = () => kkActives();
   const bn = el.querySelector('#aBadN'); if (bn) bn.onclick = kkNameScan;
   const oh = el.querySelector('#aOrph'); if (oh) oh.onclick = orphMenu;
   const gq = el.querySelector('#aGReq'); if (gq) gq.onclick = gocReqAdmin;
@@ -12667,6 +12669,30 @@ async function kkNameScan() {
     for (const [k, o] of r.SH.slice(0, 30)) items.push({ label: `${COUNTRIES[r.c].f} 🏪 ${esc(o.shop)}`, right: 'Düzelt', fn: () => shop(r, k).then(() => { toast('✅ Dükkân adı düzeldi'); kkNameScan(); }).catch(bad) });
   }
   modal('🧹 Uygunsuz isimler', items, `<p>${R.map(r => `${F(r.c)}: <b>${r.off ? 'bağlı değil' : r.err ? 'okunamadı' : r.L.length + r.SH.length || 'temiz 👍'}</b>`).join('<br>')}</p><p>Oyuncular bu isimleri zaten göremez, yerine “Komşu1234” görünür. Buradan kalıcı olarak değiştirebilir ya da hesabı yasaklayabilirsin.</p>`);
+}
+// yönetim: en çok oynayanlar (3 ülke) • videoya konacak isimleri seçmek için
+async function kkActives(per = 'h') {
+  toast('🏆 En çok oynayanlar bulunuyor…', 2000);
+  const cs = Object.keys(COUNTRIES).map(Number).filter(ctryOn).sort((a, b) => (b === C) - (a === C)), F = c => `${COUNTRIES[c].f} ${esc(ctryName(c))}`, dg = k => new Date(Date.now() - k * 864e5).toISOString().slice(0, 10);
+  const days = per === 'b' ? [dg(0)] : per === 'd' ? [dg(1)] : [0, 1, 2, 3, 4, 5, 6].map(dg), sure = m => m < 60 ? `${m} dk` : `${Math.floor(m / 60)} sa${m % 60 ? ` ${m % 60} dk` : ''}`;
+  const R = await Promise.all(cs.map(async c => {
+    const d = c === C ? db : DBS[c] && DBS[c].db; if (!d) return { c, off: 1 };
+    try {
+      const [P, A] = await Promise.all(['players', 'admins'].map(async p => (await FB.D.get(ref(d, p))).val() || {}));
+      return { c, L: Object.entries(P).filter(([id, p]) => p && typeof p.name === 'string' && !p.moved && !A[id] && !KKF.badName(p.name)).map(([id, p]) => ({ c, n: p.name, job: p.job || 'İşsiz', m: Math.round(days.reduce((a, k) => a + ((p.pd || {})[k] || 0), 0) / 60000) })).filter(x => x.m > 0) };
+    } catch (e) { return { c, err: 1 }; }
+  }));
+  const by = {}; for (const r of R) for (const x of r.L || []) { const k = nameKey(x.n); if (!by[k]) by[k] = Object.assign({ cs: [x.c], top: x.m }, x); else { const o = by[k]; o.m += x.m; if (!o.cs.includes(x.c)) o.cs.push(x.c); if (x.m > o.top) { o.top = x.m; o.job = x.job; } } }   // aynı kişi iki ülkede oynadıysa toplanır
+  const L = Object.values(by).sort((a, b) => b.m - a.m), T = { b: 'Bugün', d: 'Dün', h: 'Son 7 gün' };
+  const copy = n => { const txt = `Komşukent en çok oynayanlar • ${T[per]}\n` + L.slice(0, n).map((x, i) => `${i + 1}. ${x.n} • ${sure(x.m)} • ${x.job} • ${x.cs.map(ctryName).join(', ')}`).join('\n'); (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast('📋 Liste kopyalandı')).catch(() => prompt('Kopyala:', txt)); };
+  const items = Object.keys(T).filter(k => k !== per).map(k => ({ label: `📅 ${T[k]}`, right: 'Göster', fn: () => kkActives(k) }));
+  for (const r of R) {
+    if (r.off) items.push({ label: `🔌 ${F(r.c)}: bağlan ve ekle`, right: 'Bağlan', fn: () => connectCountry(r.c, true).then(() => { try { adminUI(); } catch (e) { } kkActives(per); }).catch(e => { if (e && e.code !== 'auth/cancelled-popup-request' && e.code !== 'auth/popup-closed-by-user') alert(e.message || e.code || e); }) });
+    if (r.err) items.push({ label: `⚠️ ${F(r.c)} okunamadı`, right: 'Tekrar', fn: () => kkActives(per) });
+  }
+  if (L.length) items.push({ label: `📋 İlk ${Math.min(30, L.length)} ismi kopyala`, cls: 'blue', fn: () => copy(30) });
+  L.slice(0, 50).forEach((x, i) => items.push({ label: `<span style="flex:1;text-align:left;overflow-wrap:anywhere">${['🥇', '🥈', '🥉'][i] || i + 1 + '.'} <b>${esc(x.n)}</b><br><small style="opacity:.75">${x.cs.map(c => COUNTRIES[c].f).join('')} ${esc(x.job)}</small></span>`, right: sure(x.m), fn: () => { (navigator.clipboard ? navigator.clipboard.writeText(x.n) : Promise.reject()).then(() => toast(`📋 ${esc(x.n)} kopyalandı`)).catch(() => prompt('Kopyala:', x.n)); } }));
+  modal(`🏆 En çok oynayanlar • ${T[per]}`, items, L.length ? `<p>${L.length} kişi oynamış, ilk ${Math.min(50, L.length)} kişi aşağıda. Yöneticiler ve uygunsuz isimler listede yok. İsme dokununca kopyalanır.</p>` : '<p>Bu sürede oynayan yok.</p>');
 }
 async function herePkgMenu() {
   toast('📦 Paketler aranıyor…', 1500);
