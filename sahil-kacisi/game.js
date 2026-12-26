@@ -65,8 +65,8 @@ const SKINS=[
 
 /* ---------------- SES ---------------- */
 let AC=null, master=null, musicGain=null, voiceSrc=null;const VB={};
-const VOICES=['kaza_doktor','annemi_arayin','bu_bank','ben_daha_gencim','yasiyorum','hadi_kacin','terlik_geliyor','kipir_geldi','duktur'];
-const VTXT={kaza_doktor:'Aaaa! Adam ölüyor! Doktor yok mu?!',annemi_arayin:'Annemi arayın…',bu_bank:'Bu bank buraya ne zaman kondu?!',ben_daha_gencim:'Ben daha gençtim…',yasiyorum:'Yaşıyorum! Yaşıyorum!',hadi_kacin:'Hadi kaçııın!',terlik_geliyor:'Terlik geliyor!',kipir_geldi:'Kıpır geldi, yol verin!',duktur:'Duktur yok mu duktur, adam ölüyor!'};
+const VOICES=['kaza_doktor','annemi_arayin','bu_bank','ben_daha_gencim','yasiyorum','hadi_kacin','terlik_geliyor','kipir_geldi','duktur','kipir2'];
+const VTXT={kaza_doktor:'Aaaa! Adam ölüyor! Doktor yok mu?!',annemi_arayin:'Annemi arayın…',bu_bank:'Bu bank buraya ne zaman kondu?!',ben_daha_gencim:'Ben daha gençtim…',yasiyorum:'Yaşıyorum! Yaşıyorum!',hadi_kacin:'Hadi kaçııın!',terlik_geliyor:'Terlik geliyor!',kipir_geldi:'Kıpır geldi, yol verin!',duktur:'Duktur yok mu duktur, adam ölüyor!',kipir2:'Lülülülülülü!'};
 function initAudio(){
   if(AC){if(AC.state==='suspended')AC.resume();return}
   try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
@@ -103,7 +103,8 @@ function voice(n,showBubble){
     if(n==='kaza_doktor'||n==='annemi_arayin'||n==='bu_bank'||n==='ben_daha_gencim'){say(pick(ch.hit),2.4);sfx('crash');return}
     const alt={yasiyorum:'Yaşıyorum! Yaşıyorum!',hadi_kacin:'Hadi kaçııın!',kipir_geldi:ch.n+' geldi, yol verin!',terlik_geliyor:'Terlik geliyor!'};
     if(showBubble!==false)say(alt[n]||VTXT[n],G.state==='run'?1.2:2.4);return}
-  if(showBubble!==false)say(VTXT[n],G.state==='run'?1.2:(n==='duktur'?5.4:2.4));
+  if(n!=='duktur')n='kipir2';
+  if(showBubble!==false)say(VTXT[n],n==='duktur'?5.4:(n==='kipir2'?2.2:(G.state==='run'?1.2:2.4)));
   if(!S.sound||!AC||!VB[n])return;
   try{if(voiceSrc)voiceSrc.stop()}catch(e){}
   const s=AC.createBufferSource();s.buffer=VB[n];const g=AC.createGain();g.gain.value=1.15;s.connect(g);g.connect(master);s.start();voiceSrc=s;
