@@ -65,8 +65,8 @@ const SKINS=[
 
 /* ---------------- SES ---------------- */
 let AC=null, master=null, musicGain=null, voiceSrc=null;const VB={};
-const VOICES=['kaza_doktor','annemi_arayin','bu_bank','ben_daha_gencim','yasiyorum','hadi_kacin','terlik_geliyor','kipir_geldi'];
-const VTXT={kaza_doktor:'Aaaa! Adam ölüyor! Doktor yok mu?!',annemi_arayin:'Annemi arayın…',bu_bank:'Bu bank buraya ne zaman kondu?!',ben_daha_gencim:'Ben daha gençtim…',yasiyorum:'Yaşıyorum! Yaşıyorum!',hadi_kacin:'Hadi kaçııın!',terlik_geliyor:'Terlik geliyor!',kipir_geldi:'Kıpır geldi, yol verin!'};
+const VOICES=['kaza_doktor','annemi_arayin','bu_bank','ben_daha_gencim','yasiyorum','hadi_kacin','terlik_geliyor','kipir_geldi','duktur'];
+const VTXT={kaza_doktor:'Aaaa! Adam ölüyor! Doktor yok mu?!',annemi_arayin:'Annemi arayın…',bu_bank:'Bu bank buraya ne zaman kondu?!',ben_daha_gencim:'Ben daha gençtim…',yasiyorum:'Yaşıyorum! Yaşıyorum!',hadi_kacin:'Hadi kaçııın!',terlik_geliyor:'Terlik geliyor!',kipir_geldi:'Kıpır geldi, yol verin!',duktur:'Duktur yok mu duktur, adam ölüyor!'};
 function initAudio(){
   if(AC){if(AC.state==='suspended')AC.resume();return}
   try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
@@ -103,7 +103,7 @@ function voice(n,showBubble){
     if(n==='kaza_doktor'||n==='annemi_arayin'||n==='bu_bank'||n==='ben_daha_gencim'){say(pick(ch.hit),2.4);sfx('crash');return}
     const alt={yasiyorum:'Yaşıyorum! Yaşıyorum!',hadi_kacin:'Hadi kaçııın!',kipir_geldi:ch.n+' geldi, yol verin!',terlik_geliyor:'Terlik geliyor!'};
     if(showBubble!==false)say(alt[n]||VTXT[n],G.state==='run'?1.2:2.4);return}
-  if(showBubble!==false)say(VTXT[n],G.state==='run'?1.2:2.4);
+  if(showBubble!==false)say(VTXT[n],G.state==='run'?1.2:(n==='duktur'?5.4:2.4));
   if(!S.sound||!AC||!VB[n])return;
   try{if(voiceSrc)voiceSrc.stop()}catch(e){}
   const s=AC.createBufferSource();s.buffer=VB[n];const g=AC.createGain();g.gain.value=1.15;s.connect(g);g.connect(master);s.start();voiceSrc=s;
@@ -689,8 +689,9 @@ function caught(){crash(null,true)}
 function crash(o,byTeyze){
   G.lastCrash=o?{type:o.type,oz:o.z,ox:o.x,pz:P.z,px:P.x,py:P.y,sl:P.slide,lane:P.lane}:{teyze:1};
   G.state='crash';P.crashT=0;sfx('crash');
-  let v='kaza_doktor';const r=Math.random();
-  if(o&&(o.type==='bank')&&r<0.55)v='bu_bank';else if(r<0.15)v='annemi_arayin';else if(r<0.3)v='ben_daha_gencim';
+  const _ch=(typeof curChar==='function')?curChar():null;let v;
+  if(_ch&&_ch.id==='kipir'){v='duktur';}
+  else{v='kaza_doktor';const r=Math.random();if(o&&(o.type==='bank')&&r<0.55)v='bu_bank';else if(r<0.15)v='annemi_arayin';else if(r<0.3)v='ben_daha_gencim';}
   voice(v);
   P.chase=3;P.chaseD=Math.min(P.chaseD,6);
   board.visible=false;
