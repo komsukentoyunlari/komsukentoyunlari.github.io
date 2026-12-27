@@ -9,7 +9,7 @@ if(/youtube/.test(s)||/youtube\.|youtu\.be/.test(r))return'y';
 if(/FBAN|FBAV/.test(a)||/^(fb|facebook)/.test(s)||/facebook\./.test(r)||q.has('fbclid'))return'f';
 if(navigator.standalone||matchMedia('(display-mode: standalone)').matches)return'u';return'd'}
 var N='d';try{N=nerden();var es=sessionStorage.getItem('sayac_nerden');if(N==='d'&&es)N=es;sessionStorage.setItem('sayac_nerden',N)}catch(e){}
-if(!o||location.hash==='#yonetim'||(location.hostname!=='komsukent.github.io'&&!window.__SAYAC))return;
+if(!o||location.hash==='#yonetim'||(!/^komsukent(oyunlari)?\.github\.io$/.test(location.hostname)&&!window.__SAYAC))return;
 var U=window.__SAYAC||'https://komsukent-default-rtdb.europe-west1.firebasedatabase.app',A='sayac_'+o,mesgul=false,kez=0,b={'.sv':{increment:1}},yeni=true;
 function gun(){return new Date(Date.now()+108e5).toISOString().slice(0,10)}
 function oku(k){try{return localStorage.getItem(k)}catch(e){return null}}

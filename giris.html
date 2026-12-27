@@ -40,7 +40,7 @@ i{font-style:normal;flex:none;background:#fff;font-size:20px;padding:11px 22px;b
 // Linkteki ek bilgiler (reklam/takip kodları) Komşukent'e aynen taşınır
 document.getElementById('kk').addEventListener('click',function(){try{sessionStorage.setItem('kk_oyun','1')}catch(e){}try{var q=new URLSearchParams(location.search);q.set('oyun','komsukent');this.href='index.html?'+q}catch(e){}});
 // 7. karta kaç kere basıldı (sadece sayı)
-document.getElementById('yed').addEventListener('click',function(){try{if(location.hostname!=='komsukent.github.io'&&!window.__SAYAC)return;var g=new Date(Date.now()+108e5).toISOString().slice(0,10),b={'.sv':{increment:1}},p={g:b};if(localStorage.getItem('sayac_yedinci')!==g){p.k=b;localStorage.setItem('sayac_yedinci',g)}fetch((window.__SAYAC||'https://komsukent-default-rtdb.europe-west1.firebasedatabase.app')+'/sayac/yedinci/'+g+'.json?print=silent',{method:'PATCH',body:JSON.stringify(p),keepalive:true})}catch(e){}});
+document.getElementById('yed').addEventListener('click',function(){try{if(!/^komsukent(oyunlari)?\.github\.io$/.test(location.hostname)&&!window.__SAYAC)return;var g=new Date(Date.now()+108e5).toISOString().slice(0,10),b={'.sv':{increment:1}},p={g:b};if(localStorage.getItem('sayac_yedinci')!==g){p.k=b;localStorage.setItem('sayac_yedinci',g)}fetch((window.__SAYAC||'https://komsukent-default-rtdb.europe-west1.firebasedatabase.app')+'/sayac/yedinci/'+g+'.json?print=silent',{method:'PATCH',body:JSON.stringify(p),keepalive:true})}catch(e){}});
 </script>
 <script src="siralama.js?v=4"></script>
 <script>// taç: geçen haftanın birincisi; yoksa bu haftanın lideri. Sıralama kapalıysa görünmez.

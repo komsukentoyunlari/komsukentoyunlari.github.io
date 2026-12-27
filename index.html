@@ -9129,7 +9129,7 @@ function hvApt(own, p, g, cxP, czP, H) {
 const RZ_DAYS = 14;
 const rzRand = (n, abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789') => { const a = new Uint32Array(n); crypto.getRandomValues(a); return Array.from(a, v => abc[v % abc.length]).join(''); };
 const isRz = o => !!(o && o.rz && String(o.id || '').charAt(0) === 'R');
-const rzLink = code => `https://komsukent.github.io/#kod=${code}`;
+const rzLink = code => `${/^komsukent(oyunlari)?\.github\.io$/.test(location.hostname) ? location.origin : 'https://komsukent.github.io'}/#kod=${code}`;
 const rzDM = (n, code) => `🏡 Komşukent'te evin hazır @${n}! Oyuna bu linkten gir, evin otomatik senin olsun 🔑 ${rzLink(code)}\nLink açılmazsa oyunda evinin önüne git, "🔑 Bu ev benim" de ve şu kodu yaz: ${code}\nÜlke: ${ctryName(C)} • ${RZ_DAYS} gün içinde gelmezsen ev başkasına geçer ⏳`;
 function rzCopy(txt) { (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast('📋 Kopyalandı, DM\'e yapıştır')).catch(() => prompt('Kopyala:', txt)); }
 function rzPickPlots(n, pl) {
