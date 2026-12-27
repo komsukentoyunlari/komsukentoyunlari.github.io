@@ -160,7 +160,7 @@ function resize(){const w=window.innerWidth,h=window.innerHeight;R.setSize(w,h,f
 window.addEventListener('resize',resize);resize();
 
 /* ---------------- MODELLER ---------------- */
-const PCH=['kipir','kiskac','mirt','deniz','efe','memo','kerem','defne','polis','ozan'];
+const PCH=['kipir','memo','kerem','defne','polis','ozan'];
 const MODELS=[PCH.includes(S.char)?S.char:'kipir','teyze','doktor','insan_erkek','insan_erkek2','insan_erkek3','insan_kadin','insan_kadin2','insan_kadin3','bank','cop','palmiye','semsiye','sezlong','araba','scooter','bisiklet','misirci','tabela','lamba','kabuk','kaykay','simit_guc','dondurma','kova','zemin','kemer','pano','dukkan1','dukkan2','dukkan3','dukkan4','dukkan5'];
 const T={};const matCache=new Map();
 function toLambert(root){
@@ -185,7 +185,7 @@ function loadOne(name,cb){new THREE.GLTFLoader().load('models/'+name+'.glb',g=>{
 function loadAll(cb){
   const L=new THREE.GLTFLoader();let n=0;
   MODELS.forEach(name=>L.load('models/'+name+'.glb',g=>{
-    const root=g.scene;toLambert(root);T[name]=root;if(/^(kipir|kiskac|mirt|deniz|efe|memo|kerem|defne|polis|ozan|insan_)/.test(name)){}else if(/^(teyze|doktor|kemer)$/.test(name))bakeRig(root);else bakeStatic(root);n++;$('loadBar').style.width=(n/MODELS.length*100)+'%';
+    const root=g.scene;toLambert(root);T[name]=root;if(/^(kipir|memo|kerem|defne|polis|ozan|insan_)/.test(name)){}else if(/^(teyze|doktor|kemer)$/.test(name))bakeRig(root);else bakeStatic(root);n++;$('loadBar').style.width=(n/MODELS.length*100)+'%';
     if(n===MODELS.length)cb();
   },undefined,e=>{console.error('model',name,e);n++;if(n===MODELS.length)cb()}));
 }
@@ -341,10 +341,6 @@ function nextAd(){const m=ADS[adIdx%ADS.length];adIdx++;return m}
 let kip,kr,kipShadow,teyze,tr,doktor,dr,board;
 const CHARS=[
  {id:'kipir',n:'Kıpır',d:'Sahilin en hızlı hamam böceği',e:'🪲',hit:null},
- {id:'kiskac',n:'Kıskaç',d:'Fularlı yengeç',e:'🦀',hit:['Kıskacım koptu! Doktor yok mu?!','Yan yan kaçacaktım ya…','Kabuğum çatladı!']},
- {id:'mirt',n:'Mırt',d:'Simit kapan kaptan martı',e:'🐦',hit:['Simidim gitti! Doktooor!','Uçmayı unuttum ya!','Kaptan yaralandı!']},
- {id:'deniz',n:'Deniz',d:'Sahilin sörfçü kızı',e:'👧',hit:['Ayy! Doktor yok mu?!','Dizim kanadı!','Annemi arayın!']},
- {id:'efe',n:'Efe',d:'Kepini ters giyen Efe',e:'👦',hit:['Ah dizim! Doktor!','Görmedim abi onu!','Bu bank nereden çıktı?!']},
  {id:'memo',n:'Memo',d:'Komşukent\'in turuncu yıldızı',e:'🧡',hit:['Eyvah! Doktor yok mu?!','Çarptım abi!','Dizim gitti ya!']},
  {id:'kerem',n:'Kerem',d:'Kırmızı tişörtlü afacan',e:'👦',hit:['Aaa! Doktor!','Görmedim onu ya!','Canım yandı!']},
  {id:'defne',n:'Defne',d:'Kızıl atkuyruklu sporcu',e:'👧',hit:['Ayy dizim! Doktor yok mu?!','Düştüm ya!','Annemi arayın!']},
@@ -352,6 +348,7 @@ const CHARS=[
  {id:'ozan',n:'Ozan',d:'Sakallı gözlüklü Ozan',e:'🧔',hit:['Of! Gözlüğüm!','Doktor yok mu?!','Çarptım valla!']}
 ];
 function curChar(){return CHARS.find(c=>c.id===S.char)||CHARS[0]}
+if(!CHARS.some(c=>c.id===S.char))S.char='kipir';
 function rr(n,x,y,z){if(!n)return;const b=n.userData.b||(n.userData.b=n.rotation.clone());n.rotation.set(b.x+(x||0),b.y+(y||0),b.z+(z||0))}
 function buildKip(){
   const ch=curChar();
@@ -568,7 +565,7 @@ function updMenu(dt){
   const t=G.t;
   kip.position.set(0,0,P?P.z:0);kip.rotation.set(0,Math.sin(t*0.6)*0.25,0);
   kr.body.position.y=kr.bodyY+Math.abs(Math.sin(t*2.2))*0.06;
-  rr(kr.a1R,Math.sin(t*6)*0.35,-1.6);rr(kr.a1L,0,0);rr(kr.a2L,0,0);rr(kr.a2R,0,0);rr(kr.legL,0);rr(kr.legR,0);
+  if(S.char==='kipir'){rr(kr.a1R,Math.sin(t*6)*0.35,-1.6);rr(kr.a1L,0,0);}else{const _sw=Math.sin(t*1.6)*0.12;rr(kr.a1L,_sw);rr(kr.a1R,-_sw);}rr(kr.a2L,0,0);rr(kr.a2R,0,0);rr(kr.legL,0);rr(kr.legR,0);
   rr(kr.antL,0,0,Math.sin(t*3)*0.25);rr(kr.antR,0,0,-Math.sin(t*3+1)*0.25);rr(kr.head,0,0,Math.sin(t*1.3)*0.1);
   kipShadow.position.set(0,0.06,kip.position.z);
   const z=kip.position.z;
