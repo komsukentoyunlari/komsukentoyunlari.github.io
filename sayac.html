@@ -99,19 +99,20 @@ if(m){e.appendChild(el('h3','','En kalabalık saat: '+m.y));e.append.apply(e,ciz
 kaynaklar(hep).forEach(function(x){e.appendChild(x)});
 b=el('div','dg');var k1=el('button','','📸 Bugünün hikaye kartı'),k2=el('button','ac','Dünün kartı');k1.onclick=function(){hikaye(0)};k2.onclick=function(){hikaye(1)};b.append(k1,k2);e.appendChild(b);return e}
 /* 1080x1920 hikaye görseli */
+var LNK='https://komsukentoyunlari.github.io';function lkop(){return navigator.clipboard?navigator.clipboard.writeText(LNK):Promise.reject()}
 function hikaye(k){var g=gun(k),c=el('canvas'),x=c.getContext('2d'),W=1080,H=1920;c.width=W;c.height=H;
 (document.fonts?Promise.all([document.fonts.load('800 80px Baloo','AĞŞığş'),document.fonts.load('800 80px Baloo','Aa')]):Promise.resolve()).catch(function(){}).then(function(){
 var y=function(t,X,Y,s,r,a){x.font='800 '+s+'px Baloo,system-ui,sans-serif';x.fillStyle=r;x.textAlign=a||'center';x.fillText(t,X,Y)},kutu=function(X,Y,w,h,r,q){x.fillStyle=q;x.beginPath();x.roundRect(X,Y,w,h,r);x.fill()},sig=function(t,s,w){x.font='800 '+s+'px Baloo,system-ui,sans-serif';var n=x.measureText(t).width;return n>w?Math.floor(s*w/n):s};
 var z=x.createLinearGradient(0,0,0,H);z.addColorStop(0,'#2f8cff');z.addColorStop(.55,'#5b4fe0');z.addColorStop(1,'#1a1d52');x.fillStyle=z;x.fillRect(0,0,W,H);
 ['#ffd23f','#ff6b8b','#6df0c2','#ffffff'].forEach(function(q,i){for(var j=0;j<11;j++){var a=(i*37+j*97)%100/100,b=(i*53+j*61)%100/100,s=16+(i*7+j*5)%22;x.save();x.globalAlpha=.85;x.translate(a*W,90+b*H*.93);x.rotate(i+j);x.fillStyle=q;x.fillRect(-s/2,-s/2,s,s);x.restore()}});
 var L=SIRA.map(function(o){var v=al(o);return{a:AD[o],k:v(g,'k'),m:v(g,'s60')}}).filter(function(o){return o.k}).sort(function(a,b){return b.k-a.k}),m=hep(g,'s60'),gi=hep(g,'g'),bas=m>=60?f(Math.round(m/60)):f(m),bir=m>=60?'SAAT':'DAKİKA',vs=m>=10;
-kutu(60,250,W-120,1300,56,'rgba(16,20,66,.82)');
+kutu(60,250,W-120,1236,56,'rgba(16,20,66,.82)');
 y('KOMŞUKENT OYUNLARI',W/2,350,58,'#ffd23f');y(k?'DÜN':'BUGÜN',W/2,440,72,'#fff');
 var B=vs?bas+' '+bir:f(gi)+' KERE';y(B,W/2,650,sig(B,220,880),'#ffd23f');y(vs?'OYNADINIZ':'OYNANDI',W/2,755,90,'#fff');if(vs&&gi)y(f(gi)+' kere oyuna girildi',W/2,830,48,'#bcd0ff');
-var M=L.length?L[0].k:1;L.slice(0,6).forEach(function(o,i){var Y=890+i*104,w=Math.max(.16,o.k/M)*860;kutu(110,Y,860,86,43,'rgba(255,255,255,.12)');kutu(110,Y,w,86,43,['#ff6b8b','#ff9f1c','#2ec4b6','#3a86ff','#9b5de5','#43aa8b'][i]);y(o.a,146,Y+59,sig(o.a,46,600),'#fff','left');y(f(o.k)+' kişi',940,Y+59,44,'#fff','right')});
-y('Sen de gel, bedava',W/2,1660,64,'#fff');
+var M=L.length?L[0].k:1;L.slice(0,6).forEach(function(o,i){var Y=890+i*97,w=Math.max(.16,o.k/M)*860;kutu(110,Y,860,86,43,'rgba(255,255,255,.12)');kutu(110,Y,w,86,43,['#ff6b8b','#ff9f1c','#2ec4b6','#3a86ff','#9b5de5','#43aa8b'][i]);y(o.a,146,Y+59,sig(o.a,46,600),'#fff','left');y(f(o.k)+' kişi',940,Y+59,44,'#fff','right')});
+y('Sen de gel, bedava',W/2,1556,58,'#fff');kutu(110,1582,860,88,44,'#ffd23f');y(LNK.slice(8),W/2,1643,sig(LNK.slice(8),52,800),'#1a1d52');
 c.toBlob(function(bl){var K=$('krt'),u=URL.createObjectURL(bl),im=el('img'),d=el('div','dg'),i=el('button','','⬇️ İndir'),kp=el('button','ac','Kapat'),F=new File([bl],'komsukent_'+g+'.png',{type:'image/png'});im.src=u;im.alt=(k?'Dünün':'Bugünün')+' hikaye kartı: '+B;i.onclick=function(){var a=el('a');a.href=u;a.download=F.name;a.click()};kp.onclick=function(){K.hidden=true};
-if(navigator.canShare&&navigator.canShare({files:[F]})){var p=el('button','','📤 Paylaş');p.onclick=function(){navigator.share({files:[F]}).catch(function(){})};d.append(p)}d.append(i,kp);K.textContent='';K.append(im,d);K.hidden=false;K.scrollIntoView({behavior:'smooth',block:'start'})},'image/png')})}
+if(navigator.canShare&&navigator.canShare({files:[F]})){var p=el('button','','📤 Paylaş');p.onclick=function(){lkop().catch(function(){});navigator.share({files:[F]}).catch(function(){})};d.append(p)}var lk=el('button','ac','🔗 Linki kopyala');lk.onclick=function(){lkop().then(function(){lk.textContent='✅ Link kopyalandı'},function(){prompt('Linki kopyala',LNK)})};d.append(i,lk,kp);K.textContent='';K.append(im,d);K.hidden=false;K.scrollIntoView({behavior:'smooth',block:'start'})},'image/png')})}
 /* kural kontrolü: olmayan bir işareti silmeyi dener; yeni kural varsa izin verilir, hiçbir şey değişmez */
 var kural=null;function kuralBak(){return fetch(U+'/sayac/deneme/canli/aaaaaaaaaa.json',{method:'DELETE'}).then(function(r){kural=r.ok},function(){})}
 function kurulum(yok){$('kur').hidden=kural!==false&&!yok;$('kb').textContent=yok?'Sayaç için bir ayar kaldı':'Yeni ölçümler için kuralı yenile';$('ka').textContent=yok?'Firebase henüz sayı yazmaya izin vermiyor. Bir kere şunu yap:':'Eski sayılar çalışmaya devam ediyor. “Şu an oynayan”, “nereden geldi” ve “kaçıncı bölüm” için bir kere şunu yap:';
