@@ -160,7 +160,7 @@ function resize(){const w=window.innerWidth,h=window.innerHeight;R.setSize(w,h,f
 window.addEventListener('resize',resize);resize();
 
 /* ---------------- MODELLER ---------------- */
-const PCH=['kipir','kiskac','mirt','deniz','efe'];
+const PCH=['kipir','kiskac','mirt','deniz','efe','memo','kerem','defne','polis','ozan'];
 const MODELS=[PCH.includes(S.char)?S.char:'kipir','teyze','doktor','insan_erkek','insan_erkek2','insan_erkek3','insan_kadin','insan_kadin2','insan_kadin3','bank','cop','palmiye','semsiye','sezlong','araba','scooter','bisiklet','misirci','tabela','lamba','kabuk','kaykay','simit_guc','dondurma','kova','zemin','kemer','pano','dukkan1','dukkan2','dukkan3','dukkan4','dukkan5'];
 const T={};const matCache=new Map();
 function toLambert(root){
@@ -185,7 +185,7 @@ function loadOne(name,cb){new THREE.GLTFLoader().load('models/'+name+'.glb',g=>{
 function loadAll(cb){
   const L=new THREE.GLTFLoader();let n=0;
   MODELS.forEach(name=>L.load('models/'+name+'.glb',g=>{
-    const root=g.scene;toLambert(root);T[name]=root;if(/^(kipir|kiskac|mirt|deniz|efe|insan_)/.test(name)){}else if(/^(teyze|doktor|kemer)$/.test(name))bakeRig(root);else bakeStatic(root);n++;$('loadBar').style.width=(n/MODELS.length*100)+'%';
+    const root=g.scene;toLambert(root);T[name]=root;if(/^(kipir|kiskac|mirt|deniz|efe|memo|kerem|defne|polis|ozan|insan_)/.test(name)){}else if(/^(teyze|doktor|kemer)$/.test(name))bakeRig(root);else bakeStatic(root);n++;$('loadBar').style.width=(n/MODELS.length*100)+'%';
     if(n===MODELS.length)cb();
   },undefined,e=>{console.error('model',name,e);n++;if(n===MODELS.length)cb()}));
 }
@@ -344,7 +344,12 @@ const CHARS=[
  {id:'kiskac',n:'Kıskaç',d:'Fularlı yengeç',e:'🦀',hit:['Kıskacım koptu! Doktor yok mu?!','Yan yan kaçacaktım ya…','Kabuğum çatladı!']},
  {id:'mirt',n:'Mırt',d:'Simit kapan kaptan martı',e:'🐦',hit:['Simidim gitti! Doktooor!','Uçmayı unuttum ya!','Kaptan yaralandı!']},
  {id:'deniz',n:'Deniz',d:'Sahilin sörfçü kızı',e:'👧',hit:['Ayy! Doktor yok mu?!','Dizim kanadı!','Annemi arayın!']},
- {id:'efe',n:'Efe',d:'Kepini ters giyen Efe',e:'👦',hit:['Ah dizim! Doktor!','Görmedim abi onu!','Bu bank nereden çıktı?!']}
+ {id:'efe',n:'Efe',d:'Kepini ters giyen Efe',e:'👦',hit:['Ah dizim! Doktor!','Görmedim abi onu!','Bu bank nereden çıktı?!']},
+ {id:'memo',n:'Memo',d:'Komşukent\'in turuncu yıldızı',e:'🧡',hit:['Eyvah! Doktor yok mu?!','Çarptım abi!','Dizim gitti ya!']},
+ {id:'kerem',n:'Kerem',d:'Kırmızı tişörtlü afacan',e:'👦',hit:['Aaa! Doktor!','Görmedim onu ya!','Canım yandı!']},
+ {id:'defne',n:'Defne',d:'Kızıl atkuyruklu sporcu',e:'👧',hit:['Ayy dizim! Doktor yok mu?!','Düştüm ya!','Annemi arayın!']},
+ {id:'polis',n:'Memur',d:'Sahilin polisi',e:'👮',hit:['Çarptım! Tutanak tutun!','Doktor çağırın!','Bu nereden çıktı?!']},
+ {id:'ozan',n:'Ozan',d:'Sakallı gözlüklü Ozan',e:'🧔',hit:['Of! Gözlüğüm!','Doktor yok mu?!','Çarptım valla!']}
 ];
 function curChar(){return CHARS.find(c=>c.id===S.char)||CHARS[0]}
 function rr(n,x,y,z){if(!n)return;const b=n.userData.b||(n.userData.b=n.rotation.clone());n.rotation.set(b.x+(x||0),b.y+(y||0),b.z+(z||0))}
