@@ -13,7 +13,10 @@
 <title>Komşukent Patron</title>
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#132945;touch-action:none;overscroll-behavior:none}
-#kutu{position:fixed;inset:0;box-sizing:border-box;overflow:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+:root{--ust:env(safe-area-inset-top,0px);--sag:env(safe-area-inset-right,0px);--alt:env(safe-area-inset-bottom,0px);--sol:env(safe-area-inset-left,0px)}
+#kutu{position:fixed;left:0;top:0;width:100%;height:100%}
+/* centik ve alt cizgi disinda kalan alan */
+#alan{position:absolute;top:var(--ust);right:var(--sag);bottom:var(--alt);left:var(--sol);overflow:hidden}
 iframe{display:block;border:0;transform-origin:0 0}
 /* bilgi karti: telefon dik ise o da yan durur */
 #ipucu{position:fixed;left:50%;top:50%;width:min(360px,86vw);box-sizing:border-box;transform:translate(-50%,-50%);background:#fff8ea;color:#132945;border-radius:18px;padding:16px 18px;font:600 14px/1.45 system-ui,sans-serif;box-shadow:0 10px 40px #0008;z-index:2}
@@ -25,18 +28,23 @@ iframe{display:block;border:0;transform-origin:0 0}
 </style>
 </head>
 <body>
-<div id="kutu"><iframe id="oyun" title="Komşukent Patron" allow="fullscreen"></iframe></div>
+<div id="kutu"><div id="alan"><iframe id="oyun" title="Komşukent Patron" allow="fullscreen"></iframe></div></div>
 <div id="ipucu" hidden><b>Tam ekran oynamak için</b><p>Üstteki adres çubuğu burada kapanmıyor. Sağ üstteki pusulaya basıp Safari’de aç, sonra <u>Paylaş → Ana Ekrana Ekle</u> de.</p><p>Ana ekrandaki oyun sıfırdan başlar, buradaki kayıt oraya geçmez.</p><button type="button">Anladım</button></div>
 <script>
 (function(){
-var k=document.getElementById('kutu'),f=document.getElementById('oyun'),ip=document.getElementById('ipucu'),
+var k=document.getElementById('kutu'),a=document.getElementById('alan'),f=document.getElementById('oyun'),ip=document.getElementById('ipucu'),
  dokunmatik=matchMedia('(pointer:coarse)').matches,
  uygulama=navigator.standalone||matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches,
  ios=/iP(hone|od|ad)/.test(navigator.userAgent);
 /* telefon dik duruyorsa oyunu biz yan ceviririz */
-function yon(){var s=getComputedStyle(k),W=k.clientWidth-parseFloat(s.paddingLeft)-parseFloat(s.paddingRight),H=k.clientHeight-parseFloat(s.paddingTop)-parseFloat(s.paddingBottom),don=dokunmatik&&H>W&&W<700;
- f.style.width=(don?H:W)+'px';f.style.height=(don?W:H)+'px';f.style.transform=don?'translateX('+W+'px) rotate(90deg)':'none';ip.classList.toggle('don',don)}
-addEventListener('resize',yon);addEventListener('orientationchange',function(){setTimeout(yon,300)});yon();
+function yon(){
+ /* iPhone'da ana ekrandan acilinca sayfa yuksekligi durum cubugu kadar kisa bildiriliyor: ekranin gercek olcusunu al */
+ if(ios&&uygulama){var dik=innerWidth<innerHeight,u=Math.max(screen.width,screen.height),q=Math.min(screen.width,screen.height);k.style.width=(dik?q:u)+'px';k.style.height=(dik?u:q)+'px';document.documentElement.style.height=k.style.height}
+ var W=a.clientWidth,H=a.clientHeight,don=dokunmatik&&H>W&&W<700,g=(don?H:W)+'px',y=(don?W:H)+'px',t=don?'translateX('+W+'px) rotate(90deg)':'none';
+ if(f.style.width!==g)f.style.width=g;if(f.style.height!==y)f.style.height=y;if(f.style.transform!==t)f.style.transform=t;ip.classList.toggle('don',don)}
+/* olculer acilista gec gelebiliyor: alan her degistiginde yeniden hesapla */
+if(window.ResizeObserver)new ResizeObserver(yon).observe(a);
+addEventListener('resize',yon);addEventListener('orientationchange',function(){setTimeout(yon,300)});addEventListener('pageshow',yon);[100,500,1500].forEach(function(m){setTimeout(yon,m)});yon();
 /* Android: ilk dokunusta tam ekran ve yatay kilit. iPhone buna izin vermiyor. */
 f.addEventListener('load',function(){var d=f.contentDocument;if(!d||!dokunmatik||ios||uygulama)return;
  d.addEventListener('pointerup',function tam(){d.removeEventListener('pointerup',tam,true);var e=document.documentElement;if(!e.requestFullscreen)return;
