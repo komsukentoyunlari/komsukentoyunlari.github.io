@@ -1,0 +1,67 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Komşukent Patron</title>
+<style>
+*{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#93c86a;color:white;font:600 15px 'Segoe UI',sans-serif;overflow:hidden;touch-action:none;--ink:#132945;--gold:#ffca51;--space:16px}
+canvas,#pins{position:absolute;inset:0}#pins{pointer-events:none;overflow:hidden}
+button,.box{background:var(--ink);color:white;border:1px solid #ffffff25;box-shadow:0 4px 12px #12254338;border-radius:15px;font:inherit}
+button{cursor:pointer;min-width:42px;height:42px;font-size:21px;font-weight:800}
+button:active{transform:scale(.96)}button:disabled{opacity:.6;cursor:default}
+header,footer,nav{position:absolute;display:flex;gap:8px;align-items:center}
+header{left:var(--space);top:var(--space);right:var(--space);pointer-events:none}
+header>*{pointer-events:auto}
+.box{padding:11px 16px;display:flex;align-items:center;gap:11px}
+.brand{font-size:11px;letter-spacing:2px;line-height:1.1}.brand b{display:block;font-size:23px;letter-spacing:1px;color:var(--gold)}
+.wallet{margin-left:auto;font-size:19px}.coin{border-radius:50%;background:var(--gold);border:3px solid #ffe696;color:#895212;width:29px;text-align:center;font:bold 19px/23px Arial}
+small{display:block;color:#bfd2e5;font-size:11px;letter-spacing:.7px}
+footer{left:var(--space);bottom:var(--space)}nav{right:var(--space);bottom:var(--space);flex-direction:column}
+.pin{position:absolute;transform:translate(-50%,-65%);background:#fffdf4;color:#162e46;box-shadow:0 3px 5px #172e3955;border-radius:9px;padding:5px 9px;white-space:nowrap;font-size:clamp(11px,1.15vw,15px);font-weight:800}
+.pin:after{content:'';position:absolute;bottom:-5px;left:calc(50% - 5px);border:5px solid transparent;border-top-color:#fffdf4;border-bottom:none}
+.mine{background:#096a56;color:white}.mine:after{border-top-color:#096a56}.active{background:var(--gold);color:#142841}.active:after{border-top-color:var(--gold)}
+#info{position:absolute;bottom:var(--space);left:var(--space);width:min(340px,75vw);display:block;padding:18px}
+h2{margin:0 0 8px;font-size:21px}p{font-size:14px;line-height:1.45;margin:8px 0;color:#e1ebf6}
+#close{float:right;min-width:30px;height:30px;font-size:17px;background:#ffffff14}
+#buy{width:100%;font-size:16px;background:var(--gold);color:#152943;margin-top:5px;border-radius:11px}
+[hidden],#info[hidden],#rotate{display:none}
+@media(max-height:550px){body{--space:8px;font-size:12px}.box{padding:6px 10px;gap:6px;border-radius:11px}.brand{font-size:8px}.brand b{font-size:16px}.wallet{font-size:14px}small{font-size:9px}svg{width:24px;height:26px}button{min-width:35px;height:35px;border-radius:10px}#info{padding:12px;width:275px}p{font-size:12px}.pin{padding:3px 5px}nav{gap:5px}}
+@media(orientation:portrait){#rotate{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#132945f7;padding:24px}#rotate b{font-size:50px;color:var(--gold)}}
+#plans{display:flex;gap:5px}#plans button{flex:1;font-size:14px;height:35px;border-radius:9px}#plans button[aria-pressed=true]{background:#ffca51;color:#132945}#info{max-height:calc(100vh - 68px);overflow:auto;touch-action:pan-y}#rate{color:#83e4bd;letter-spacing:0}
+#units{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+#units button,#actions button{background:#274365;border-radius:9px;font-size:14px;line-height:16px;height:43px;padding:2px}
+#units button span,#actions span{display:block;font-size:11px;font-weight:600}
+#units .sold{color:#b2bfd1;background:#243349}
+#units .rented,#actions #rent{background:#086854}
+#units [aria-pressed=true]{outline:2px solid #ffca51;color:#ffda7f}
+#actions{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:6px;margin-bottom:7px;font-size:13px}
+#actions #sell,#actions #offer{background:#ffca51;color:#132945}
+#toast{position:absolute;right:12px;top:88px;font-size:13px;pointer-events:none;background:#085b4a}
+#toast[hidden]{display:none}
+@media(max-height:550px){#toast{top:65px;font-size:11px}#units button{height:36px;font-size:12px;line-height:14px}#info h2{font-size:17px;line-height:29px}#info p{margin:6px 0}#info{max-height:calc(100vh - 74px)}}
+.row,#goods,#pager{display:flex;align-items:center;gap:5px;margin:7px 0}
+.row button,#goods button,#pager button{font-size:12px;flex:1;padding:2px;height:35px;border-radius:9px;background:#245273}
+.row label{width:47px;font-size:12px}
+.row input{user-select:text;touch-action:auto;color:#132945;padding:4px;border:0;border-radius:7px;width:30%;font:bold 16px Arial;height:35px}
+#goods button[aria-pressed=true],#order{color:#132945;background:#ffca51}
+#news{color:#8ff3c5;min-height:16px}
+#info{overscroll-behavior:contain;touch-action:pan-y}
+#info *{touch-action:pan-y}
+#info input{touch-action:auto}
+#pager{font-size:12px}
+#bank{font-size:14px;color:#ffda79;padding:0 12px}
+#ledger label{display:flex;align-items:center;justify-content:space-between;font-size:13px;margin:7px 0}
+#ledger select{background:#264769;color:white;font:inherit;padding:8px;border-radius:8px;border:1px solid #557493;touch-action:auto}
+#ledger strong{display:block;color:#ffda79;font-size:21px}
+#ledger progress{width:100%;accent-color:#68d9ad;height:10px}
+#ledger button{width:100%;background:#ffca51;color:#132945;margin-top:10px;font-size:14px}
+#ledger small{line-height:1.4;letter-spacing:.15px}
+#toast{white-space:pre-line;line-height:1.45}
+@media(max-width:670px){header{gap:4px}.brand svg,.coin{display:none}#bank{padding:0 6px;font-size:12px}header .box{padding:5px 6px}}
+</style>
+<canvas id="map"></canvas><div id="pins"></div>
+<header><div class="box brand"><svg width="36" height="36" viewBox="0 0 36 36" fill="#ffca51"><path d="M2 32V14l9-4v22zm12 0V6l10-5v31zm13 0V12l7 4v16z"/><path stroke="#132945" stroke-width="3" stroke-dasharray="3 3" d="M7 16v13M19 9v20M30 17v12"/></svg><div>KOMŞUKENT<b>PATRON</b></div></div>
+<div class="box wallet"><span class="coin">₺</span><div><small id="rate"></small><strong id="cash"></strong></div></div><div class="box"><div><small>ARSALARIM</small><strong id="count"></strong></div></div><button id="bank">Banka</button><button id="help" aria-label="Nasıl oynanır">?</button></header>
+<footer id="hint"><div class="box"><span style="color:#ffca51;font-size:20px">⌖</span><div><small>ÇINAR MAHALLESİ</small><span id="goal"></span></div></div></footer>
+<nav><button id="home" aria-label="Merkeze dön">⌂</button><button id="turn" aria-label="Kamerayı döndür">↻</button><button id="plus" aria-label="Yaklaş">+</button><button id="minus" aria-label="Uzaklaş">−</button></nav>
+<section id="info" class="box" hidden><button id="close" aria-label="Kapat">×</button><h2 id="title"></h2><div id="details"></div><button id="buy"></button></section>
+<div class="box" hidden id="toast" role="status"></div><div id="rotate"><b>↻</b><h2>Telefonunu yatay çevir</h2>Komşukent Patron geniş ekranda oynanır.</div>
+<script src="three.js"></script><script src="models.js"></script><script src="game.js"></script></html>
+
