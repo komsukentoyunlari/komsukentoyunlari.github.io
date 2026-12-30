@@ -143,3 +143,5 @@ body.don #oy:has(.ok) .ub span{display:none}@media(max-width:760px){#oy:has(.ok)
 .is .ts.isl.c9 svg{display:block;width:calc(var(--w)*.56);height:calc(var(--w)*.56);margin-top:calc(var(--h)*.2)}
 #oy:has(.ok) .ub{z-index:6}#oy:has(.ok) .oa{z-index:auto}
 #oy .ok .dg,#oy .ok .or{min-width:0}
+
+#okc{position:fixed;inset:0;z-index:7;background:#85512b;overflow:hidden;box-sizing:border-box;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}#okc iframe{display:block;border:0;transform-origin:0 0}
