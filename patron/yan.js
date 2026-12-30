@@ -4,7 +4,8 @@
 var d=document,k=null;
 function don(){try{var t=window.frameElement.style.transform;return !!t&&t!=='none'}catch(e){return false}}
 var st=d.createElement('style');
-st.textContent='.yan body{cursor:pointer}.yan select,.yan input[type=number]{pointer-events:none}'+
+st.textContent='.yanb{display:none!important}.yan .yanb{display:inline-block!important;background:#27486b!important;color:#fff!important;border:1px solid #ffffff44!important;min-width:96px;height:auto;min-height:42px;font-size:16px;padding:6px 12px;cursor:pointer}'+
+'.yan select,.yan input[type=number]{display:none!important}'+
 '#yank{position:fixed;inset:0;z-index:99999;background:#06122599;display:flex;align-items:center;justify-content:center;touch-action:pan-y}'+
 '#yanp{background:#132945;color:#fff;border:1px solid #ffffff33;border-radius:18px;padding:12px;width:min(340px,80%);max-height:92%;display:flex;flex-direction:column;gap:8px;box-shadow:0 10px 40px #000a}'+
 '#yanp h4{margin:0;font-size:15px;color:#ffca51}'+
@@ -30,13 +31,18 @@ function tuslar(c){var p=pencere(c),v='',g=el('div','yang',c.value||'0'),t=el('d
  ['1','2','3','Sil','4','5','6','0','7','8','9','Tamam'].forEach(function(x){var b=el('button','',x);b.type='button';if(x==='Tamam')b.className='s';
   b.onclick=function(){if(x==='Tamam'){kapat();if(v!==''){var n=+v;if(c.min!==''&&n<+c.min)n=+c.min;if(c.max!==''&&n>+c.max)n=+c.max;yaz(c,n)}return}
    v=x==='Sil'?v.slice(0,-1):(v+x).slice(0,10);g.textContent=v||'0'};t.appendChild(b)})}
-d.addEventListener('click',function(e){
- var y=don();d.documentElement.classList.toggle('yan',y);if(!y||(k&&k.contains(e.target)))return;
- /* kutular dokunusu yakalamaz; dokunulan yerin altindaki kutuyu bul */
- var a=e.target.closest('label')||e.target.parentElement||e.target,c=[].filter.call(a.querySelectorAll('select,input[type=number]'),function(q){var r=q.getBoundingClientRect();return !q.disabled&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom})[0];
- if(!c&&e.target.closest('label')){var lb=e.target.closest('label');c=lb.control||lb.querySelector('select,input[type=number]');if(c&&!c.matches('select,input[type=number]'))c=null}
- if(!c)return;e.preventDefault();e.stopPropagation();c.blur();if(c.tagName==='SELECT')liste(c);else tuslar(c)},true);
+/* her secim ve sayi kutusunun onune bir dugme koy: yan dururken kutu gizlenir, dugme gorunur */
+function yazi(c){return c.tagName==='SELECT'?((c.options[c.selectedIndex]||{}).text||'Seç')+' \u25BE':(c.value||'0')+' \u270E'}
+function sus(){[].forEach.call(d.querySelectorAll('select,input[type=number]'),function(c){
+ var b=c.previousElementSibling;
+ if(!b||!b.classList.contains('yanb')||b.yanc!==c){b=el('button');b.type='button';b.className='yanb';b.yanc=c;
+  b.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();if(c.disabled)return;if(c.tagName==='SELECT')liste(c);else tuslar(c)});
+  c.parentNode.insertBefore(b,c)}
+ var t=yazi(c);if(b.textContent!==t)b.textContent=t;if(b.disabled!==c.disabled)b.disabled=c.disabled})}
 /* telefon yan cevrilirse kendi pencereni kapat, telefonunkiler calissin */
-function bak(){var y=don();d.documentElement.classList.toggle('yan',y);if(!y)kapat()}
-addEventListener('resize',function(){setTimeout(bak,50)});setTimeout(bak,0);setInterval(bak,500);
+function bak(){var y=don();d.documentElement.classList.toggle('yan',y);if(!y)kapat();sus()}
+/* paneller sonradan cizildigi icin degisiklikleri izle */
+new MutationObserver(sus).observe(d.body,{childList:true,subtree:true});
+d.addEventListener('input',sus);d.addEventListener('change',sus);d.addEventListener('click',function(){setTimeout(sus,0)});
+addEventListener('resize',function(){setTimeout(bak,50)});bak();setInterval(bak,500);
 })();
