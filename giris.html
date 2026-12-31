@@ -50,4 +50,5 @@ document.getElementById('yed').addEventListener('click',function(){try{if(!/^kom
 <script src="siralama.js?v=4"></script>
 <script>// taç: geçen haftanın birincisi; yoksa bu haftanın lideri. Sıralama kapalıysa görünmez.
 if(window.SR)Promise.all([SR.birinci(),SR.liste(SR.hafta())]).then(function(r){var t=document.getElementById('taht'),b=r[0],l=r[1][0],y=t.querySelectorAll('b,small');if(b){t.querySelector('em').textContent='👑';y[0].textContent='@'+b.n;y[1].textContent='Haftanın Komşusu · '+SR.f(b.p)+' m koştu'}else{y[0].textContent=l?'Lider: @'+l.n:'Haftanın Yarışı';y[1].textContent=l?SR.OYUNAD+'’nda '+SR.f(l.p)+' m · Geçebilir misin?':SR.OYUNAD+'’nda en uzağa koş, ismin burada yazsın!'}t.hidden=false;t.onclick=function(){SR.ac()}}).catch(function(){});
-</script><script src="sayac.js"></script></body></html>
+</script><script src="sayac.js"></script><script src="yilbasi.js" data-tip="menu" async></script>
+</body></html>
