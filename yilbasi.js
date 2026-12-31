@@ -56,6 +56,14 @@ function baslat(){
     var ilk=document.querySelector('a.p'),yer=ilk&&ilk.parentNode;
     if(yer&&yer.parentNode)yer.parentNode.insertBefore(t2,yer);else document.body.insertBefore(t2,document.body.firstChild);
   }else{var s=el('yb27-serit',kok);s.textContent='🎄 Mutlu Yıllar 2027 🎉';setTimeout(function(){s.remove()},4600)}
+  /* bazı oyunların ana ekranına köşede küçük ağaç ve hediye (ana ekranla birlikte görünür, oyun sırasında yok) */
+  if(!menu&&/(duzenli-oda|dogra-bakalim|kelime-baloncuklari)/.test(location.pathname)){
+    var ev=document.querySelector('#home, #ana');
+    if(ev){var bas='position:absolute;bottom:4px;width:54px;height:auto;pointer-events:none;';
+      ev.insertAdjacentHTML('beforeend',
+      '<svg class="yb27-kose" viewBox="0 0 64 80" style="'+bas+'left:4px"><path d="M32 8 48 30H40L54 50H45L60 70H4L19 50H10L24 30H16Z" fill="#1f9d57" stroke="#0f6a37" stroke-width="2" stroke-linejoin="round"/><rect x="27" y="70" width="10" height="9" fill="#8a5530"/><path d="M32 0l3 6 6 1-4.500 4 1 6-5.500-3-5.500 3 1-6-4.500-4 6-1Z" fill="#ffd23f"/><g fill="#ff4d5e"><circle cx="26" cy="28" r="3"/><circle cx="41" cy="46" r="3"/><circle cx="20" cy="62" r="3"/></g><g fill="#ffd23f"><circle cx="38" cy="24" r="2.500"/><circle cx="23" cy="45" r="2.500"/><circle cx="44" cy="63" r="2.500"/></g></svg>'+
+      '<svg class="yb27-kose" viewBox="0 0 64 56" style="'+bas+'right:4px"><rect x="6" y="20" width="52" height="34" rx="3" fill="#4a7dff"/><rect x="3" y="14" width="58" height="11" rx="3" fill="#6c97ff"/><rect x="27" y="14" width="10" height="40" fill="#ffd23f"/><path d="M32 14C22 14 14 10 17 4s13-1 15 10C34 3 44-2 47 4s-5 10-15 10Z" fill="none" stroke="#ffd23f" stroke-width="4"/></svg>')}
+  }
   diz();setInterval(function(){diz();if(simdi()>BITIS)kok.remove();else havai()},800);addEventListener('resize',diz);
   havai();
 }
